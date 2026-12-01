@@ -74,7 +74,7 @@ The credentials that feed all this are stolen the old-fashioned way — but the 
 
 ## The honest limit — what a honeypot can't see
 
-This is the caveat that keeps the report from overclaiming, and it's the important one: **a honeypot measures who connects to it and what they try to take. It is not a vantage for whether attackers use frontier models to improve their own off-sensor tooling** — writing better exploits, slicker phishing, faster recon. That capability-uplift question — the *strongest* form of "AI is supercharging attackers," and the real substance behind the GTG-1002 story — is simply outside what this data can observe. I'd only ever see the output of AI-assisted work, never the AI in it.
+This is the caveat that keeps the report from overclaiming, and it's the important one: **a honeypot measures who connects to it and what they try to take. It is not a vantage for whether attackers use frontier models to improve their own off-sensor tooling** — writing better exploits, slicker phishing, faster recon. That capability-uplift question — the *strongest* form of "AI is supercharging attackers" — is simply outside what this data can observe. I'd only ever see the output of AI-assisted work, never the AI in it.
 
 So what I can claim is bounded, and I'll state it that way:
 
@@ -112,6 +112,4 @@ Datacenter / operator-infrastructure IPs are listed in full. I deliberately **do
 - Sysdig Threat Research — "LLMjacking: Stolen Cloud Credentials Used in New AI Attack" (May 2024) and the September 2024 follow-up on model-enabling and Bedrock abuse.
 - AWS — Threat Technique Catalog entry for Bedrock LLM abuse (cloud service hijacking).
 - Permiso — Bedrock LLMjacking honeypot research.
-- Cloud Security Alliance — research note on black-market AI model hijacking (2026).
-- Anthropic — disclosure of the GTG-1002 AI-orchestrated espionage campaign (November 2025), including its own "not fully autonomous" caveat.
-- MCP security landscape 2026 — OX Security, Cloud Security Alliance MCP best-practices, and the MCP CVE/exposure reporting (command injection, SSRF, tool poisoning, unauthenticated exposed servers).
+- Cloud Security Alliance — research note on black-market AI model hijacking (2026).- MCP security landscape 2026 — OX Security, Cloud Security Alliance MCP best-practices, and the MCP CVE/exposure reporting (command injection, SSRF, tool poisoning, unauthenticated exposed servers).
