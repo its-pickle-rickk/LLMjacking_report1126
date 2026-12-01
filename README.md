@@ -6,15 +6,6 @@ My honeypot is a box of fake, vulnerable-looking services that does nothing but 
 
 It isn't. When you actually read the traffic, almost none of it is AI *attacking* anything. It's two mundane things wearing an "AI" label: **people grading free model endpoints they hope to steal, and people stealing and reselling access to real cloud AI.** This is a write-up of what that looks like with numbers attached — and, just as importantly, an honest account of what a honeypot *can't* tell you about the scarier version of the story.
 
-## Two different "AI cyber" stories, and why the panic blurs them
-
-There are really two separate phenomena, and the headlines mash them together:
-
-1. **Sophisticated, AI-assisted operations by capable actors.** This is real and documented. In November 2025 Anthropic disclosed a state-linked espionage campaign (tracked GTG-1002) in which a Chinese group used Claude Code to automate an estimated 80–90% of operational tasks across ~30 targets — recon, vuln scanning, exploit creation, lateral movement, exfiltration. Crucially, Anthropic also reported that model unreliability (overstating findings, fabricating data) meant it was *not* fully autonomous and still needed human direction and validation. So: real, serious, but rare, resource-intensive, and human-steered.
-2. **The commodity economy of stealing and reselling AI access.** This is what floods a honeypot. It is not AI on the attack — it is humans trying to get *free* access to models, and monetizing stolen access, the same way they've always monetized stolen `.env` keys and cracked boxes.
-
-A honeypot is a good instrument for (2) and a poor one for (1) — more on that limit at the end. Everything below is (2), measured first-hand.
-
 ## The surface: LLM/MCP is #1 by volume
 
 On my sensor, over a recent window:
@@ -92,7 +83,7 @@ So what I can claim is bounded, and I'll state it that way:
 
 ## The takeaway
 
-Highest volume is not the same as most dangerous. The LLM/MCP flood that feeds the "AI is being hacked / AI is hacking" headlines is, measured, **an old economy pointed at a new, expensive resource**: steal credentials, steal and resell inference, grade endpoints, spin up miners — the same playbook as the `.env`-key and botnet economies, now aimed at model access. The rare, serious, genuinely-AI-assisted operations are real, but they're the work of capable actors, they aren't autonomous, and they aren't what's generating the volume.
+Highest volume is not the same as most dangerous. The LLM/MCP flood that feeds the "AI is being hacked / AI is hacking" headlines is, measured, **an old economy pointed at a new, expensive resource**: steal credentials, steal and resell inference, grade endpoints, spin up miners — the same playbook as the `.env`-key and botnet economies, now aimed at model access. Whatever the targeted, sophisticated end of "AI in attacks" looks like, it isn't what floods a honeypot — and this data doesn't claim to measure it.
 
 The threat the data actually supports is **humans stealing and reselling AI for cheap capability**, not machines gone rogue. A honeypot can measure that precisely — and can be honest about the part it can't measure, which is the part worth staying humble about.
 
