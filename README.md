@@ -53,9 +53,9 @@ I planted one bait AWS key in a fake `.env`, powerless by an explicit-Deny IAM p
 | `GetSendQuota` | 22 | SES spam-limit check |
 | `InvokeModel` | 21 | **Bedrock — LLMjacking** |
 | `GetSMSAttributes` | 18 | SNS (SMS spam) |
-| `RunInstances` | 15 | **EC2 — compute/mining (incl. a GPU instance)** |
+| `RunInstances` | 15 | **EC2 — compute/mining (incl. a `g6e.xlarge` L40S GPU box)** |
 
-**77 Bedrock inference calls** = the LLMjacking payoff; **15 instance spin-ups** = compute theft; the rest is SES/SNS spam. The Deny policy meant every mutating call failed — but the *intent* is fully recorded.
+**77 Bedrock inference calls** = the LLMjacking payoff; **15 instance spin-ups** = compute theft; the rest is SES/SNS spam. The Deny policy meant every mutating call failed — but the *intent* is fully recorded. One harvester's was especially legible: alongside the inference it tried to **escalate privileges** (`PutUserPolicy`/`AttachUserPolicy`) and ran **`GetCostAndUsage`** to gauge the account's spend headroom — casing how much it could burn before anyone noticed.
 
 ### Which models the thieves asked for
 
@@ -97,13 +97,13 @@ Datacenter / operator-infrastructure IPs are listed in full. I deliberately **do
 |---|---|
 | `103.39.108.200` | LLM-endpoint SSRF cataloguer (reports endpoints to its own collector at `:8008/ollok/…`) **and** abuser of the leaked AWS key — the actor standing in both halves of the economy |
 | `45.112.149.170` | Liveness monitor — Go client polling `/api/tags` ~every 10 min |
-| `45.135.194.60` | Direct key-harvester — scraped the `.env` bait, validated the key, enumerated ~19 Bedrock models |
+| `45.135.194.60` | Direct key-harvester — scraped the `.env` bait, validated the key, enumerated ~19 Bedrock models, then tried IAM privilege-escalation (`PutUserPolicy`/`AttachUserPolicy`) and a `GetCostAndUsage` spend-headroom check |
 | `174.242.71.253` | Feed-only LLMjacker — Claude-focused Bedrock abuse, never touched the honeypot (sourced the key from a shared feed) |
 | `165.154.236.229` | AI-dev-credential harvester — 121-request sweep for `.claude`/`.codex`/`.gemini`/opencode configs, then validated a stolen key in the same second |
 | `78.153.140.148`, `.149`, `.156` | Androxgh0st SES-spam pool (HOSTGLOBAL.PLUS) — `CreateUser` + `ListVerifiedEmailAddresses` loops on the leaked key |
 | `128.90.43.12` | Leaked-key abuser (Bedrock / SES) |
 
-**Not listed (deliberately):** a ~37-IP **residential-proxy pool** on Spanish consumer ISPs (self-reported UA `silentvs-hitworker/1`) that validated the key once each — consumer addresses relaying for an operator, held back to avoid mislabeling likely-innocent nodes. One ISP-hosted feed-only Bedrock abuser (`161.77.148.177`) is noted but low-confidence as operator-owned.
+**Not listed (deliberately):** a ~37-IP **residential-proxy pool** on Spanish consumer ISPs (self-reported UA `silentvs-hitworker/1`) that validated the key **once each** — and the single-call-per-IP pattern is deliberate: fanning capability-discovery (`InvokeModel`/`DescribeInstances`/`ListBuckets`) across dozens of consumer addresses keeps every one under per-IP rate limits. They're relay nodes for an operator, held back here to avoid mislabeling likely-innocent addresses. One ISP-hosted feed-only Bedrock abuser (`161.77.148.177`) is noted but low-confidence as operator-owned.
 
 **Behavioral signature (the useful part for your own logs):** `Converse`/`InvokeModel` bursts on a leaked key, Claude-model-dominant; `RunInstances` (incl. GPU) = compute theft; `ListVerifiedEmailAddresses`/`GetSendQuota` loops = SES spam.
 
