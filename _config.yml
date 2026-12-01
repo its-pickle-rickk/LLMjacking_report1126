@@ -1,0 +1,20 @@
+# GitHub Pages metadata for jekyll-seo-tag.
+# Supplies share-preview metadata only (og:description + og:image / large card).
+# No theme or layout is set, so the default GitHub Pages rendering is unchanged.
+
+title: "The LLM-Attack Economy"
+
+description: >-
+  What "AI hacking" actually looks like on a live honeypot: LLM/MCP endpoints are the #1
+  traffic category, but measured it's a credential/compute-theft economy (LLMjacking) plus
+  capability-grading recon, not autonomous AI attack. A data-backed field report.
+
+twitter:
+  card: summary_large_image
+
+# Default social-preview image for every page (the generated card at the repo root).
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: https://its-pickle-rickk.github.io/LLMjacking_report1126/card.png
