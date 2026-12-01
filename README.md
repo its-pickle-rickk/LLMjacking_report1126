@@ -2,7 +2,7 @@
 
 *A field report on the LLM-theft economy — measured, not hyped.*
 
-I run a honeypot: a box of fake-vulnerable services whose only job is to log who pokes at them and what they try. For the last few weeks the **single highest-volume category of traffic hitting it has been LLM and MCP endpoints** — more than any CVE, botnet, or credential-flood category. Given the current "AI is hacking everything" news cycle, that sounds like the story writing itself.
+My honeypot is a box of fake, vulnerable-looking services that does nothing but log who connects to it and what they try. For the last few weeks, the biggest single category of traffic hitting it hasn't been a CVE, a botnet, or a credential flood — it's been **LLM and MCP endpoints.** Given the current "AI is hacking everything" news cycle, that sounds like the story writing itself.
 
 It isn't. When you actually read the traffic, almost none of it is AI *attacking* anything. It's two mundane things wearing an "AI" label: **people grading free model endpoints they hope to steal, and people stealing and reselling access to real cloud AI.** This is a write-up of what that looks like with numbers attached — and, just as importantly, an honest account of what a honeypot *can't* tell you about the scarier version of the story.
 
@@ -89,7 +89,6 @@ So what I can claim is bounded, and I'll state it that way:
 
 - **At my sensor**, the exploitation is still commodity, known-CVE spraying — I see no novel, AI-discovered exploitation. Absence of it *here* is not evidence of its absence *everywhere*.
 - The AI-related traffic that does hit me is **credential/compute theft and capability-grading**, not autonomous attack.
-- The genuinely dangerous frontier capability (automated vuln discovery) exists, but in current models it's heavily guardrailed and the strongest tier is access-gated to vetted organizations — i.e. deliberately *not* reachable through the leaked-key / open-endpoint theft that this economy runs on. Independent testing of even the top public model shows real-world exploit performance is spotty, not science-fiction.
 
 ## The takeaway
 
