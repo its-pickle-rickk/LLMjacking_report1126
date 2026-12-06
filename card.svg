@@ -15,7 +15,7 @@
     <rect x="288" y="408" width="232" height="54" rx="27" fill="#231f1d" stroke="#e76624" stroke-width="1.6"/>
     <text x="404" y="443" text-anchor="middle" fill="#e8c4ad">$0 AWS canary</text>
     <rect x="540" y="408" width="300" height="54" rx="27" fill="#231f1d" stroke="#e76624" stroke-width="1.6"/>
-    <text x="690" y="443" text-anchor="middle" fill="#e8c4ad">measured, not hyped</text>
+    <text x="690" y="443" text-anchor="middle" fill="#e8c4ad">one bait key, logged</text>
   </g>
   <!-- footer -->
   <text x="80" y="576" font-family="DejaVu Sans Mono, monospace" font-size="25" fill="#8a8a82">github.com/its-pickle-rickk/LLMjacking_report1126</text>
