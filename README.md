@@ -2,7 +2,7 @@
 
 *A field report on the LLM-theft economy.*
 
-*[@its_pickle_rickk](https://infosec.exchange/@its_pickle_rickk) · Phoenix A honeypot project · data from 31 October to 30 November 2026 · first published 2026-11-30 · revision 2 (2026-12-05), see [Revision history](#revision-history)*
+*[@its_pickle_rickk](https://infosec.exchange/@its_pickle_rickk) · Phoenix A honeypot project · data from 31 October to 30 November 2026 · first published 2026-11-30 · revision 3 (2026-12-05), see [Revision history](#revision-history)*
 
 My honeypot is a box of fake, vulnerable-looking services that logs who connects to it and what they try. Since late October it has also been posing as an LLM endpoint and an MCP server, and those decoys have drawn well over a hundred thousand requests. Given the current "AI is hacking everything" news cycle, that sounds like the story writing itself.
 
@@ -20,7 +20,7 @@ On my sensor, from when the decoys went up on 31 October to 30 November 2026:
 | LLM-endpoint SSRF (via `/api/pull`, `/api/create`) | ~160 | 8 |
 | Jailbreak attempts | **7** | 5 |
 
-**For scale:** this is not the biggest thing hitting the sensor. RDP, VNC and TLS noise each run to millions of events over the sensor's life, twenty to forty times the LLM figure. An earlier version of this report called LLM/MCP the #1 category by volume. That was wrong, and I have removed it. What is true is that this traffic is new, and that it grew quickly: weekly LLM probes went from about 6,400 in the first week of November to about 47,900 in the week of 22 November. That peak came from *fewer* sources than the weeks before it (about 210), so it was a handful of heavy pollers, not a wider crowd, and the following week fell back to about 15,700.
+**For scale:** this is not the biggest thing hitting the sensor. RDP, VNC and TLS noise each run to millions of events over the sensor's life, twenty to forty times the LLM figure. Counted by distinct sources instead of events, MCP and LLM probing come fourth and fifth, behind SSH, VNC and RDP login attempts. An earlier version of this report called LLM/MCP the #1 category by volume. That was wrong, and I have removed it. What is true is that this traffic is new, and that it grew quickly: weekly LLM probes went from about 6,400 in the first week of November to about 47,900 in the week of 23 November. That peak came from *fewer* sources than the weeks before it (about 210), so it was a handful of heavy pollers, not a wider crowd, and the following week fell back to about 15,700.
 
 **The MCP half is mostly a census.** More than half of the MCP events carry the user agent of one internet-measurement scanner (`Infrawatch/1.0`), and most of the rest come from generic Python HTTP clients. Nearly all of it is discovery: opening a session, or holding a stream open. Actual tool calls numbered about a dozen. That fits the wider picture: Censys counted roughly 12,500 internet-reachable MCP services in April 2026, and the protocol does not require authentication by default, so there is a lot to count. What I see is people counting it.
 
@@ -54,24 +54,24 @@ I planted one bait AWS key in a fake `.env` on 4 November, powerless by an expli
 |---|---|---|
 | `ListVerifiedEmailAddresses` | 99 | SES — spam recon |
 | `Converse` | 56 | **Bedrock inference — LLMjacking** |
-| `CreateUser` | 37 | persistence |
-| `GetSendQuota` | 22 | SES spam-limit check |
-| `InvokeModel` | 21 | **Bedrock — LLMjacking** |
+| `CreateUser` | 36 | persistence |
+| `GetCallerIdentity` | 25 | key validation |
+| `GetSendQuota` | 21 | SES spam-limit check |
+| `InvokeModel` | 20 | **Bedrock — LLMjacking** |
 | `GetSMSAttributes` | 18 | SNS (SMS spam) |
-| `RunInstances` | 15 | **EC2 — compute theft** |
-| `GetCallerIdentity` | 7 | key validation |
-| `ListFoundationModels` | 6 | Bedrock — listing what is on offer |
-| 24 other operations | 36 | mostly account reconnaissance (below) |
+| `RunInstances` | 13 | **EC2 — compute theft** |
+| `ListFoundationModels` | 5 | Bedrock — listing what is on offer |
+| 18 other operations | 24 | mostly account reconnaissance (below) |
 
-**77 Bedrock inference calls** are the LLMjacking payoff; **15 instance launches** are compute theft; most of the rest is SES/SNS spam preparation. The Deny policy meant every call failed — but the *intent* is fully recorded.
+**76 Bedrock inference calls** are the LLMjacking payoff; **13 instance launches** are compute theft; most of the rest is SES/SNS spam preparation. The Deny policy meant every call failed — but the *intent* is fully recorded.
 
 The long tail is where the casing shows: listing users, roles, buckets, access keys and security groups; `PutUserPolicy`, `AttachUserPolicy`, `CreatePolicy` and `CreateGroup` to **escalate privileges**; and one `GetCostAndUsage` call, which reads the account's spending, presumably to judge how much could be burned before anyone noticed.
 
-**The instance launches** asked for `g6e.xlarge` four times (a GPU instance with an NVIDIA L40S) and small general-purpose types eleven times. My logs record only the instance type, not what would have run on it, so I can say compute theft and cannot say mining.
+**The instance launches** included repeated requests for `g6e.xlarge`, a GPU instance with an NVIDIA L40S, alongside small general-purpose types. My logs record only the instance type, not what would have run on it, so I can say compute theft and cannot say mining.
 
 ### Which models the thieves asked for
 
-Bedrock inference calls name a target model. Eleven of the 77 had no readable model; of the other **66, 51 (77%) asked for a Claude model.** The full list, as requested:
+Bedrock inference calls name a target model. About ten had no readable model; of the **66 that named one, 51 (77%) asked for a Claude model.** (One of my own test calls may be among the 66; I could not separate it.) The full list, as requested:
 
 | Requested model | calls |
 |---|---|
@@ -96,7 +96,7 @@ A caller can put any model name in a request, whether or not the service offers 
 - **Six more used the key without ever touching my sensor.** They got it second-hand. The first of them appeared about a day and a half after the first direct harvest. The likeliest explanation is that harvested keys are passed on or sold, which is what earlier research on this market describes. But what I can actually see is only that the key travelled: one operator scraping from one address and using the key from another would look the same. Five of those six addresses belong to a mobile carrier, so I do not list them as indicators.
 - **The cross-link.** One address that catalogued my fake LLM endpoint through SSRF, reporting back to a collector on its own address, *also* harvested and used the AWS key. The LLM-endpoint-recon crowd and the stolen-cloud-key crowd overlap, and here is one operator's machine standing in both.
 
-A second, older bait key (a canary token, live from 31 October to 3 November) drew a different crowd, including the residential pool described under the indicators. Its numbers are not mixed into the figures above; an earlier version of this report blurred the two.
+A second, older bait key (a canary token, live from 31 October to 3 November) drew a different and non-overlapping set of users. Its numbers are not mixed into the figures above; an earlier version of this report blurred the two.
 
 ## The supply side has gone AI-native
 
@@ -144,15 +144,16 @@ I list addresses that sit in hosting or operator-run networks. I deliberately **
 | Indicator | Role |
 |---|---|
 | `103.39.108.200` | LLM-endpoint SSRF cataloguer (calls back to a collector on its own address, ports 8008, 18080 and 18888) **and** direct harvester and user of the bait AWS key, 32 seconds from scrape to first call |
-| `45.112.149.170` | Liveness monitor — Go client polling `/api/tags` about every 10 minutes (an ISP address, not hosting) |
+| `45.112.149.170` | Liveness monitor — Go client polling `/api/tags` about every 10 minutes (an ISP address, not hosting). It never used either key |
 | `45.135.194.60` | Direct key-harvester — scraped the `.env` bait, used the key about 31 minutes later, enumerated Bedrock models, then tried IAM privilege escalation and a `GetCostAndUsage` spend check |
 | `165.154.236.229` | AI-credential harvester — the path sweep above, then validated the bait key one second after scraping it |
 | `78.153.140.148`, `.149`, `.156` | SES-spam pool (HOSTGLOBAL.PLUS, AS202306) — `CreateUser` + `ListVerifiedEmailAddresses` loops on the key, the behaviour CISA advisory AA24-016A describes for Androxgh0st. That is a match on behaviour, not on a malware sample |
 | `128.90.43.12` | Direct key-harvester, about 4 minutes from scrape to first call (Bedrock / SES) |
+| `103.216.220.36` | Direct key-harvester, 1 second from scrape to first call |
 
 **Not listed (deliberately):**
 - Six addresses that used the key without ever visiting the sensor. Five are mobile-carrier addresses and the sixth I could not classify.
-- A pool of about 37 residential addresses on Spanish consumer ISPs (self-reported user agent `silentvs-hitworker/1`) seen on the *older* bait key. Each validated that key exactly once, which spreads the checking across dozens of addresses and keeps every one of them under per-address rate limits.
+- A pool of about 37 residential addresses on Spanish consumer ISPs (self-reported user agent `silentvs-hitworker/1`), reported to me by the canary-token service for the *older* bait key and not present in my own logs. Each validated that key exactly once, which spreads the checking across dozens of addresses and keeps every one of them under per-address rate limits.
 
 **Behavioural signature (the useful part for your own logs):**
 - `Converse`/`InvokeModel` bursts on a credential that has never called Bedrock before, mostly asking for Claude models.
@@ -171,6 +172,7 @@ I list addresses that sit in hosting or operator-run networks. I deliberately **
 
 ### Revision history
 
+- **Revision 3 (2026-12-05).** Corrected the event table published an hour earlier in revision 2. I had removed my own 21 test calls from a single row; they were spread across 14 call types. The totals (317 calls, 19 addresses) were right; the per-event counts, and the inference total (76, not 77), are now right too. Also added one more direct harvester to the indicators and fixed a week boundary.
 - **Revision 2 (2026-12-05).** A re-check of every figure against the sensor and CloudTrail records.
   - *Withdrawn:* the claim that LLM/MCP was the #1 traffic category by volume. It is far smaller than the credential-flood noise. Also the unsourced "~7,000 MCP servers, half unauthenticated" figure, and "mining" (only the instance types were recorded).
   - *Corrected:* the bait-key figures (317 outside calls from 19 addresses, with my own test calls removed, and the full event breakdown); six direct harvesters, not one; two separate bait keys had been blurred together; the "shared feed" is now stated as the likeliest explanation, not a fact; one mobile-carrier address removed from the indicators; a collector path I could not reproduce from the records removed.
