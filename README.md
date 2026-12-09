@@ -2,7 +2,7 @@
 
 *A field report on the LLM-theft economy.*
 
-*[@its_pickle_rickk](https://infosec.exchange/@its_pickle_rickk) · Phoenix A honeypot project · data from 31 October to 30 November 2026 · first published 2026-11-30 · revision 3 (2026-12-05), see [Revision history](#revision-history)*
+*[@its_pickle_rickk](https://infosec.exchange/@its_pickle_rickk) · Phoenix A honeypot project · data from 31 October to 30 November 2026 · first published 2026-11-30 · revision 4 (2026-12-08), see [Revision history](#revision-history)*
 
 My honeypot is a box of fake, vulnerable-looking services that logs who connects to it and what they try. Since late October it has also been posing as an LLM endpoint and an MCP server, and those decoys have drawn well over a hundred thousand requests. Given the current "AI is hacking everything" news cycle, that sounds like the story writing itself.
 
@@ -48,7 +48,7 @@ That "grade and leave" is itself the finding: the LLM-probe crowd are **catalogu
 
 LLMjacking — stealing cloud credentials to run inference on someone else's account and bill — is not new. Sysdig's threat team coined the term in May 2024 and documented the resale business model; AWS tracks it as a named technique (Bedrock LLM Abuse); Permiso ran a Bedrock honeypot; the Cloud Security Alliance reports black-market brokers reselling stolen inference at 40–60% below retail. What I can add is a **first-hand, both-ends-of-one-key measurement from a single vantage.**
 
-I planted one bait AWS key in a fake `.env` on 4 November, powerless by an explicit-Deny IAM policy — every call fails, but every call still logs. It was used for two days, 5 and 6 November, and never again. In that time it logged **317 API calls from 19 outside addresses** (plus 21 test calls of my own, which I have left out). The mix of calls *is* the economy in one list:
+I planted one bait AWS key in a fake `.env` on 4 November, powerless by an explicit-Deny IAM policy — every call fails, but every call still logs. All the use I recorded fell on two days, 5 and 6 November. In that time it logged **317 API calls from 19 outside addresses** (plus 21 test calls of my own, which I have left out). The mix of calls *is* the economy in one list:
 
 | AWS event | calls | what it is |
 |---|---|---|
@@ -71,7 +71,7 @@ The long tail is where the casing shows: listing users, roles, buckets, access k
 
 ### Which models the thieves asked for
 
-Bedrock inference calls name a target model. About ten had no readable model; of the **66 that named one, 51 (77%) asked for a Claude model.** (One of my own test calls may be among the 66; I could not separate it.) The full list, as requested:
+Bedrock inference calls name a target model. About ten had no readable model; of the **66 that named one, 51 (77%) asked for a Claude model.** The full list, as requested:
 
 | Requested model | calls |
 |---|---|
@@ -93,7 +93,7 @@ A caller can put any model name in a request, whether or not the service offers 
 ### Who used the key, and how fast
 
 - **Six addresses took the key straight from the bait.** Each fetched my fake `.env` and then made its first AWS call with the key. The gap between the two: 1 second, 1 second, 2 seconds, 32 seconds, about 4 minutes, and about 31 minutes. The fast ones are plainly automated: scrape and validate in one motion.
-- **Six more used the key without ever touching my sensor.** They got it second-hand. The first of them appeared about a day and a half after the first direct harvest. The likeliest explanation is that harvested keys are passed on or sold, which is what earlier research on this market describes. But what I can actually see is only that the key travelled: one operator scraping from one address and using the key from another would look the same. Five of those six addresses belong to a mobile carrier, so I do not list them as indicators.
+- **Six more used the key without ever touching my sensor.** They got it second-hand. The first of them appeared about a day and a half after the first direct harvest. The likeliest explanation is that harvested keys are passed on or sold, which is what earlier research on this market describes. But what I can actually see is only that the key travelled: one operator scraping from one address and using the key from another would look the same. Five of those six addresses belong to a US mobile carrier and the sixth to a national telecom operator in Morocco, so I do not list them as indicators.
 - **The cross-link.** One address that catalogued my fake LLM endpoint through SSRF, reporting back to a collector on its own address, *also* harvested and used the AWS key. The LLM-endpoint-recon crowd and the stolen-cloud-key crowd overlap, and here is one operator's machine standing in both.
 
 A second, older bait key (a canary token, live from 31 October to 3 November) drew a different and non-overlapping set of users. Its numbers are not mixed into the figures above; an earlier version of this report blurred the two.
@@ -152,7 +152,7 @@ I list addresses that sit in hosting or operator-run networks. I deliberately **
 | `103.216.220.36` | Direct key-harvester, 1 second from scrape to first call |
 
 **Not listed (deliberately):**
-- Six addresses that used the key without ever visiting the sensor. Five are mobile-carrier addresses and the sixth I could not classify.
+- Six addresses that used the key without ever visiting the sensor. Five are US mobile-carrier addresses and the sixth belongs to a national telecom operator in Morocco.
 - A pool of about 37 residential addresses on Spanish consumer ISPs (self-reported user agent `silentvs-hitworker/1`), reported to me by the canary-token service for the *older* bait key and not present in my own logs. Each validated that key exactly once, which spreads the checking across dozens of addresses and keeps every one of them under per-address rate limits.
 
 **Behavioural signature (the useful part for your own logs):**
@@ -172,6 +172,9 @@ I list addresses that sit in hosting or operator-run networks. I deliberately **
 
 ### Revision history
 
+- **Revision 4 (2026-12-08).** A second check of revision 3 against the records.
+  - *Corrected:* my one test inference call is separable by its source address and was already excluded, so the 66 named-model calls are all outside calls; the sixth second-hand address is classified (a national telecom operator); "never again" for the key's use now says only what I recorded, use on 5 and 6 November.
+  - *Confirmed:* the three collector ports on `103.39.108.200`, from nine recorded requests on 3 November whose callback addresses all point back at the sender. The callback paths stay unpublished because they contain my sensor's address.
 - **Revision 3 (2026-12-05).** Corrected the event table published an hour earlier in revision 2. I had removed my own 21 test calls from a single row; they were spread across 14 call types. The totals (317 calls, 19 addresses) were right; the per-event counts, and the inference total (76, not 77), are now right too. Also added one more direct harvester to the indicators and fixed a week boundary.
 - **Revision 2 (2026-12-05).** A re-check of every figure against the sensor and CloudTrail records.
   - *Withdrawn:* the claim that LLM/MCP was the #1 traffic category by volume. It is far smaller than the credential-flood noise. Also the unsourced "~7,000 MCP servers, half unauthenticated" figure, and "mining" (only the instance types were recorded).
